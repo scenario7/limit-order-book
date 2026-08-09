@@ -1,15 +1,13 @@
 package com.kevinthomas.limitorderbook.engine;
 
+import com.kevinthomas.limitorderbook.model.Fill;
 import com.kevinthomas.limitorderbook.model.Order;
 import com.kevinthomas.limitorderbook.model.OrderSide;
 import com.kevinthomas.limitorderbook.model.OrderType;
 import com.sun.source.tree.Tree;
 
 import java.math.BigDecimal;
-import java.util.ArrayDeque;
-import java.util.Comparator;
-import java.util.Queue;
-import java.util.TreeMap;
+import java.util.*;
 
 public class OrderBook {
     private TreeMap<BigDecimal, Queue<Order>> buyOrders;
@@ -59,9 +57,9 @@ public class OrderBook {
         }
     }
 
-    public void processOrder(Order o) {
+    public List<Fill> processOrder(Order o) {
         var oppositeBook = (o.getOrderSide() == OrderSide.BUY) ? sellOrders : buyOrders;
-
+        List<Fill> filledOrders = new ArrayList<>();
         while (o.getRemainingQuantity() > 0) {
             var entry = oppositeBook.firstEntry();
             if (entry == null) break;
@@ -77,6 +75,7 @@ public class OrderBook {
 
             o.fillOrder(tradeQty);
             resting.fillOrder(tradeQty);
+            filledOrders.add(new Fill(o.getId(), resting.getId(), resting.getPrice(), tradeQty, System.nanoTime()));
 
             if (resting.getRemainingQuantity() == 0) {
                 removeOrder(resting);
@@ -86,5 +85,7 @@ public class OrderBook {
         if (o.getRemainingQuantity() > 0) {
             addOrder(o);
         }
+
+        return filledOrders;
     }
 }
