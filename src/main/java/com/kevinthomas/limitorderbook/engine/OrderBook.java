@@ -5,10 +5,11 @@ import com.kevinthomas.limitorderbook.model.Order;
 import com.kevinthomas.limitorderbook.model.OrderSide;
 import com.kevinthomas.limitorderbook.model.OrderType;
 import com.sun.source.tree.Tree;
+import org.springframework.stereotype.Component;
 
 import java.math.BigDecimal;
 import java.util.*;
-
+@Component
 public class OrderBook {
     private TreeMap<BigDecimal, Queue<Order>> buyOrders;
     private TreeMap<BigDecimal, Queue<Order>> sellOrders;
